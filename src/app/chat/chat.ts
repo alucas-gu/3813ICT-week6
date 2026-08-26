@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { Socket } from '../services/socket'
 import { FormsModule } from '@angular/forms';
 
@@ -6,14 +6,14 @@ import { FormsModule } from '@angular/forms';
   selector: 'app-chat',
   styleUrl: './chat.css',
   templateUrl: './chat.html',
-  imports: [FormsModule]
+  imports: [FormsModule],
 })
 export class Chat implements OnInit {
   messagecontent: string = '';
-  messages: string[] = [];
+  messages = signal<string[]>([]);
   ioConnection: any;
 
-  constructor(private socket:Socket) { }
+  constructor(private socket: Socket) {}
 
   ngOnInit() {
     this.initIoConnection();
@@ -23,8 +23,7 @@ export class Chat implements OnInit {
     // @ts-ignore
     this.ioConnection = this.socket.getMessage().subscribe((message: string) => {
       //add new message to message array
-      this.messages.push(message);
-    });
+      this.messages.update((msgs) => [...msgs, message]);    });
   }
   protected chat() {
     if (this.messagecontent) {
